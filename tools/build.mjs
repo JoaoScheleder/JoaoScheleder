@@ -5,13 +5,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { buildHero } from './hero.mjs';
 import { buildRepoCard, REPOS, writeReposBlock } from './repos.mjs';
+import { buildLinkedin } from './linkedin.mjs';
 import { buildStack } from './stack.mjs';
 import { buildStats } from './stats.mjs';
 
 const out = new URL('../assets/', import.meta.url);
 await mkdir(new URL('repos/', out), { recursive: true });
 
-const jobs = { 'hero.svg': buildHero, 'stack.svg': buildStack, 'stats.svg': buildStats };
+const jobs = { 'hero.svg': buildHero, 'linkedin-banner.svg': buildLinkedin, 'stack.svg': buildStack, 'stats.svg': buildStats };
 for (const repo of REPOS) jobs[`repos/${repo[0]}.svg`] = () => buildRepoCard(repo);
 
 const only = process.argv.slice(2);

@@ -327,3 +327,6 @@ text{font-family:${FONT_STACK};font-size:${FS}px;white-space:pre}
 </svg>
 `;
 }
+
+// Shared with linkedin.mjs, which draws the same pieces as a static banner.
+export { NAME, TITLE, TITLE_EXTRA, JG, DRAGON, MOUTH_ROW, FIRE_ANGLE, FLOOR_ROW, CELL_RATIO, fireFrames };

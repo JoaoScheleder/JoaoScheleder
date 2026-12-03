@@ -13,6 +13,7 @@ cd tools && npm install && npm run build   # or: node build.mjs hero | stack | s
 | `stats.mjs` | career numbers strip shown above the notes |
 | `contrib.mjs` | contribution graph as a terminal heatmap; the daily workflow runs it (no dependencies) |
 | `lib/font-cache.mjs` | writes `lib/jbm-ascii.css`, the font subset `contrib.mjs` embeds in CI |
+| `linkedin.mjs` | LinkedIn banner (1584×396) in the hero's style; static, fire frozen at full splash |
 | `repos.mjs` | repo cards: figlet title, what it is, language, link; and the README block that links them |
 | `palette.mjs` | shared colors |
 
@@ -22,3 +23,10 @@ in `~/.local/share/fonts/JetBrainsMono`.
 
 `.github/workflows/profile-refresh.yml` runs `contrib.mjs` daily and commits
 `assets/contrib.svg`.
+
+LinkedIn banner: `node build.mjs linkedin`, then render the PNG to upload (2x for sharpness):
+
+```sh
+cd assets && google-chrome --headless --hide-scrollbars --window-size=1584,396 \
+  --force-device-scale-factor=2 --screenshot="$PWD/linkedin-banner.png" "file://$PWD/linkedin-banner.svg"
+```
