@@ -4,11 +4,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { buildHero } from './hero.mjs';
 import { buildScene } from './scene.mjs';
+import { buildTerminal } from './terminal.mjs';
 
 const out = new URL('../assets/', import.meta.url);
 await mkdir(out, { recursive: true });
 
-const jobs = { 'hero.svg': buildHero, 'bedroom.svg': buildScene };
+const jobs = { 'hero.svg': buildHero, 'bedroom.svg': buildScene, 'terminal.svg': buildTerminal };
 const only = process.argv.slice(2);
 for (const [file, fn] of Object.entries(jobs)) {
   if (only.length && !only.some((o) => file.startsWith(o))) continue;
