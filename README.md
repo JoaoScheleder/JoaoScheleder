@@ -37,7 +37,7 @@
 
 ### `$ git log --graph`
 
-<img src="./assets/contrib.svg" width="100%" alt="Contribution graph for the last year, with totals and streaks; refreshed daily"/>
+<img src="./assets/contrib.svg" width="100%" alt="Contribution graph for the last year, with totals and streaks, and the most used languages by all-time commits; refreshed daily"/>
 
 <div align="center">
 <sub><code>assets generated from <a href="./tools">/tools</a></code></sub>

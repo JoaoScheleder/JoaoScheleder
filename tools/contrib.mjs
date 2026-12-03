@@ -1,5 +1,6 @@
 // The contribution graph as a terminal panel: a year of contributions as a
-// heatmap in white, a scanner sweeping across it, and the totals underneath.
+// heatmap in white, a scanner sweeping across it, the totals underneath, and
+// the most used languages over all time.
 // No dependencies, so the daily workflow runs it with plain `node`:
 //   GITHUB_TOKEN=... PROFILE_USER=JoaoScheleder node tools/contrib.mjs
 // GITHUB_TOKEN only needs to read public data; the workflow's own token does.
@@ -20,6 +21,45 @@ const QUERY = `query($login: String!) {
     }
   }
 }`;
+
+const gql = async (query, variables) => {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'profile-readme' },
+    body: JSON.stringify({ query, variables }),
+  });
+  const body = await res.json();
+  if (!res.ok || body.errors) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(body.errors ?? body)}`);
+  return body.data;
+};
+
+/**
+ * Public commits by the language of their repo, over every year of the
+ * account (the API answers one year at a time). Returns [[name, share], ...].
+ */
+async function languages() {
+  const { user } = await gql('query($login: String!) { user(login: $login) { contributionsCollection { contributionYears } } }', { login: USER });
+  const counts = {};
+  for (const year of user.contributionsCollection.contributionYears) {
+    const data = await gql(
+      `query($login: String!, $from: DateTime!, $to: DateTime!) {
+        user(login: $login) { contributionsCollection(from: $from, to: $to) {
+          commitContributionsByRepository(maxRepositories: 100) {
+            repository { isPrivate primaryLanguage { name } } contributions { totalCount }
+          } } } }`,
+      { login: USER, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` },
+    );
+    for (const c of data.user.contributionsCollection.commitContributionsByRepository) {
+      const name = c.repository.primaryLanguage?.name;
+      if (c.repository.isPrivate || !name) continue;
+      counts[name] = (counts[name] ?? 0) + c.contributions.totalCount;
+    }
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, n]) => [name, n / total]);
+}
 
 async function calendar() {
   if (!TOKEN) throw new Error('GITHUB_TOKEN is required to read the contribution calendar');
@@ -115,13 +155,33 @@ export function renderContrib(cal) {
     })
     .join('');
 
-  const H = SY + 40;
+  // languages: two columns of three bars, growing in once
+  const LANGS = (cal.languages ?? []).slice(0, 6);
+  const LY = SY + 58;
+  const colW = gridW / 2;
+  const NAME_W = 12 * 7.2;
+  const BAR_W = colW - NAME_W - 90;
+  const langRows = LANGS.map(([name, share], i) => {
+    const x = GX + Math.floor(i / 3) * colW;
+    const y = LY + 22 + (i % 3) * 24;
+    const w = Math.max(2, (BAR_W * share) / LANGS[0][1]).toFixed(1);
+    return `<text x="${x}" y="${y}" fill="${C.text}">${esc(name)}</text>
+    <rect x="${x + NAME_W}" y="${y - 9}" width="${BAR_W}" height="8" rx="2" fill="${C.line}"/>
+    <rect x="${x + NAME_W}" y="${y - 9}" width="0" height="8" rx="2" fill="${i === 0 ? C.accent : i < 3 ? '#B4BCC5' : '#6E7782'}"><animate attributeName="width" from="0" to="${w}" dur=".9s" begin="${(0.8 + i * 0.12).toFixed(2)}s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/></rect>
+    <text x="${x + NAME_W + BAR_W + 14}" y="${y}"><tspan fill="${C.accent}" style="font-weight:800">${(share * 100).toFixed(1)}</tspan>%</text>`;
+  }).join('\n    ');
+  const langBlock = LANGS.length
+    ? `<path d="M${GX} ${LY - 22.5}H${GX + gridW}" stroke="${C.line}"/>
+    <text x="${GX}" y="${LY}"><tspan>❯</tspan> <tspan fill="${C.text}">git log --all --author=${esc(USER)} | languages</tspan><tspan dx="12">all-time commits, by repo language</tspan></text>
+    ${langRows}`
+    : '';
+  const H = (LANGS.length ? LY + 22 + 2 * 24 : SY) + 40;
   const cmd = `git log --author=${USER} --since="1 year ago" | heatmap`;
   const LX = GX + gridW - 5 * STEP - 28; // legend start, right end of the stats row
   const legend = SHADE.map((s, i) => `<rect x="${LX + i * STEP}" y="${SY - 10}" width="10" height="10" rx="2" fill="${s}"/>`).join('');
   const css = cal.fontCss ?? '';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${fmt(cal.totalContributions)} contributions in the last year; longest streak ${longest} days; current streak ${current} days; best day ${best.contributionCount}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${fmt(cal.totalContributions)} contributions in the last year; longest streak ${longest} days; current streak ${current} days; best day ${best.contributionCount}. Languages by all-time commits: ${LANGS.map(([n, s]) => `${n} ${(s * 100).toFixed(1)}%`).join(', ')}">
 <style>
 ${css}
 text{font-family:${FONT_STACK};font-size:12px;fill:${C.dim};white-space:pre}
@@ -160,6 +220,7 @@ text{font-family:${FONT_STACK};font-size:12px;fill:${C.dim};white-space:pre}
   <text x="${LX - 8}" y="${SY}" text-anchor="end">less</text>${legend}<text x="${LX + 5 * STEP - 2}" y="${SY}">more</text>
   <path d="M${GX} ${SY - 28.5}H${GX + gridW}" stroke="${C.line}"/>
   ${stats}
+  ${langBlock}
 </g>
 <rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="12" fill="none" stroke="${C.line}" stroke-width="1.5"/>
 </svg>
@@ -168,6 +229,7 @@ text{font-family:${FONT_STACK};font-size:12px;fill:${C.dim};white-space:pre}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const cal = await calendar();
+  cal.languages = await languages();
   cal.fontCss = await readFile(new URL('./lib/jbm-ascii.css', import.meta.url), 'utf8');
   const svg = renderContrib(cal);
   await writeFile(new URL('../assets/contrib.svg', import.meta.url), svg);
