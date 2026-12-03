@@ -19,13 +19,14 @@ Most of my work now runs through AI agents. I build the harness around them (con
 ### `$ ls ~/repos`
 
 <!-- repos:start -->
-| repo | what | lang |
-|:--|:--|:--|
-| [**cuda**](https://github.com/JoaoScheleder/cuda) | GPU kernels: memory coalescing, shared memory, reduce, scan, streams | `C++` |
-| [**vulkan_api_learning**](https://github.com/JoaoScheleder/vulkan_api_learning) | Vulkan from scratch: swapchain, render passes, pipelines, sync | `C++` |
-| [**golang-goroutines**](https://github.com/JoaoScheleder/golang-goroutines) | Go concurrency: channels, select, mutexes, classic sync problems | `Go` |
-| [**subscription_service**](https://github.com/JoaoScheleder/subscription_service) | Go web service with background workers, PostgreSQL and Redis | `Go` |
-| [**farmtech-iot**](https://github.com/JoaoScheleder/farmtech-iot) | ESP32 irrigation controller: tested C++ firmware + Python | `Python` |
+<p align="center">
+<a href="https://github.com/JoaoScheleder/cuda"><img src="./assets/repos/cuda.svg" width="49%" alt="cuda: GPU kernels: memory coalescing, shared memory, reduce, scan and streams"/></a>
+<a href="https://github.com/JoaoScheleder/vulkan_api_learning"><img src="./assets/repos/vulkan_api_learning.svg" width="49%" alt="vulkan_api_learning: Vulkan from scratch: swapchain, render passes, pipelines and sync"/></a>
+</p>
+<p align="center">
+<a href="https://github.com/JoaoScheleder/golang-goroutines"><img src="./assets/repos/golang-goroutines.svg" width="49%" alt="golang-goroutines: Go concurrency: channels, select, mutexes and the classic sync problems"/></a>
+<a href="https://github.com/JoaoScheleder/subscription_service"><img src="./assets/repos/subscription_service.svg" width="49%" alt="subscription_service: Go web service with background workers, PostgreSQL and Redis"/></a>
+</p>
 <!-- repos:end -->
 
 ### `$ git log --graph --3d`
