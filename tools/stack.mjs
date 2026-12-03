@@ -7,10 +7,10 @@ import { C } from './palette.mjs';
 
 const GROUPS = [
   ['languages', [['ts', 'TypeScript'], ['py', 'Python'], ['go', 'Go'], ['cpp', 'C++'], ['js', 'JavaScript']]],
-  ['data', [['postgres', 'PostgreSQL'], ['mysql', 'MySQL'], ['mongodb', 'MongoDB'], ['dynamodb', 'DynamoDB']]],
+  ['data', [['postgres', 'PostgreSQL'], ['mysql', 'MySQL'], ['mongodb', 'MongoDB'], ['dynamodb', 'DynamoDB'], ['redis', 'Redis']]],
   ['backend', [['nodejs', 'Node.js'], ['nestjs', 'NestJS'], ['fastapi', 'FastAPI'], ['django', 'Django']]],
   ['ml', [['pytorch', 'PyTorch'], ['sklearn', 'scikit-learn']]],
-  ['frontend', [['react', 'React'], ['angular', 'Angular'], ['astro', 'Astro']]],
+  ['frontend', [['react', 'React'], ['nextjs', 'Next.js'], ['angular', 'Angular'], ['astro', 'Astro'], ['tailwind', 'Tailwind'], ['electron', 'Electron']]],
   ['cloud', [['aws', 'AWS'], ['azure', 'Azure'], ['gcp', 'GCP'], ['docker', 'Docker'], ['kubernetes', 'Kubernetes'], ['githubactions', 'Actions']]],
 ];
 

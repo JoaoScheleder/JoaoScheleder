@@ -8,13 +8,19 @@
 
 ### `$ ls ~/stack`
 
-<img src="./assets/stack.svg" width="100%" alt="Stack. languages: TypeScript, Python, Go, C++, JavaScript; data: PostgreSQL, MySQL, MongoDB, DynamoDB; backend: Node.js, NestJS, FastAPI, Django; ml: PyTorch, scikit-learn; frontend: React, Angular, Astro; cloud: AWS, Azure, GCP, Docker, Kubernetes, GitHub Actions"/>
+<img src="./assets/stack.svg" width="100%" alt="Stack. languages: TypeScript, Python, Go, C++, JavaScript; data: PostgreSQL, MySQL, MongoDB, DynamoDB, Redis; backend: Node.js, NestJS, FastAPI, Django; ml: PyTorch, scikit-learn; frontend: React, Next.js, Angular, Astro, Tailwind, Electron; cloud: AWS, Azure, GCP, Docker, Kubernetes, GitHub Actions"/>
 
 ### `$ cat notes.md`
 
-I build products end to end: APIs, integrations, CI/CD and cloud infrastructure on AWS, Azure and GCP.
+<img src="./assets/stats.svg" width="100%" alt="6+ years shipping software end to end; 5 systems shipped in 15 months: web, APIs and mobile; 30+ dashboards over millions of rows of operations data; 1k+ SQL stored procedures tuned for speed"/>
 
-Most of my work now runs through AI agents. I build the harness around them (context, tools, tests and review) so what they ship holds up in production. I also like going lower in the stack: GPU kernels, graphics APIs, concurrency.
+**`01` &nbsp;End to end.** I take products from an empty repo to production: **web apps, REST APIs, mobile apps** and the **cloud infrastructure** under them on **AWS, Azure and GCP**, with **CI/CD** from the first commit.
+
+**`02` &nbsp;Agents, with a harness.** Most of my work now runs through **AI agents**. I build the **harness** around them (context, tools, tests and review) so what they ship holds up in production. I've shipped **LLM products** too, like a dashboard that turns **chat commands into live charts**.
+
+**`03` &nbsp;Models, not just APIs.** I'm studying **Artificial Intelligence**: I **train, fine-tune and evaluate** models, and build **RAG** pipelines on top of **embeddings**.
+
+**`04` &nbsp;Close to the metal.** I like going lower in the stack: **GPU kernels in CUDA**, **Vulkan** graphics and **Go concurrency**.
 
 ### `$ ls ~/repos`
 
