@@ -35,9 +35,9 @@
 </p>
 <!-- repos:end -->
 
-### `$ git log --graph --3d`
+### `$ git log --graph`
 
-<img src="./profile-3d-contrib/profile-3d-neon.svg" width="100%" alt="3D contribution graph"/>
+<img src="./assets/contrib.svg" width="100%" alt="Contribution graph for the last year, with totals and streaks; refreshed daily"/>
 
 <div align="center">
 <sub><code>assets generated from <a href="./tools">/tools</a></code></sub>
