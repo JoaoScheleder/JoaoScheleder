@@ -1,6 +1,6 @@
 // The hero is a terminal window, two panes side by side:
 //   left:  `figlet` prints an ASCII "JG", then `whoami` prints who I am.
-//   right: `cowsay` prints a coiled dragon that breathes fire.
+//   right: a coiled dragon that breathes fire.
 // Text only, white on near-black; CSS steps through the fire frames.
 import { FONT_STACK, fontFaces } from './lib/font.mjs';
 import { C } from './palette.mjs';
@@ -15,17 +15,18 @@ const TOP = 80; // baseline of the first prompt
 const BAR = 'jg@dev: ~';
 const CMD_JG = 'figlet -f ansi-shadow JG';
 const CMD_WHO = 'whoami';
-const CMD_DRAGON = 'cowsay -f dragon "ship it"';
 
 const NAME = 'João Gabriel Scheleder';
 const TITLE = 'Senior Software Engineer';
 const TITLE_EXTRA = ' + AI + Cloud';
+// A value may be a list of lines; the extra lines are indented under the first.
 const WHOAMI = [
   ['experience', '5+ years shipping products end to end'],
   ['focus', 'AI-native engineering, harness, cloud'],
-  ['ai', 'Gemini · OpenAI · Veo'],
-  ['exploring', 'multi-agent systems, Kubernetes'],
-];
+  ['ml', 'training, fine-tuning, evals, RAG, embeddings'],
+  ['studying', 'Artificial Intelligence'],
+  ['exploring', ['multi-agent systems, Kubernetes operators,', 'service mesh, eBPF, IaC, multi-region']],
+]
 
 // figlet, "ANSI Shadow" font
 const JG = [
@@ -37,7 +38,6 @@ const JG = [
   ' ╚════╝  ╚═════╝ ',
 ];
 
-const BUBBLE = [' _________', '< ship it >', ' ---------', '    /', '   /'];
 
 // "Untitled" dragon by Darren Rion Hall (asciiart.eu/art/40eebea37ce641ea),
 // kept as drawn, signature included. Coiled, head on the right facing right.
@@ -83,7 +83,7 @@ const DRAGON = [
 // The head faces right and down: the flame leaves the lower jaw and is
 // drawn over the body below it.
 const MOUTH_ROW = 23.5;
-const MOUTH_COL = 53;
+const MOUTH_COL = 54;
 const FIRE_ANGLE = (62 * Math.PI) / 180; // below horizontal, toward the bottom right
 const CELL_RATIO = 11.4 / 5.76; // a dragon cell is about twice as tall as it is wide
 
@@ -176,28 +176,28 @@ export async function buildHero() {
   );
   y += 40;
   const keyCol = Math.max(...WHOAMI.map(([k]) => k.length)) + 3;
+  const valueLines = (v) => [v].flat();
   for (const [k, v] of WHOAMI) {
-    rows.push(`<text x="${X0}" y="${y}"><tspan fill="${C.dim}">${esc(`${k}:`.padEnd(keyCol))}</tspan><tspan fill="${C.text}">${esc(v)}</tspan></text>`);
-    y += LH + 7;
+    valueLines(v).forEach((line, i) => {
+      const key = i === 0 ? `${k}:` : '';
+      rows.push(`<text x="${X0}" y="${y}"><tspan fill="${C.dim}">${esc(key.padEnd(keyCol))}</tspan><tspan fill="${C.text}">${esc(line)}</tspan></text>`);
+      y += i < valueLines(v).length - 1 ? LH + 2 : LH + 7;
+    });
   }
   y += 14;
   rows.push(`<text x="${X0}" y="${y}" fill="${C.dim}">❯</text>`);
   const cursorY = y;
   const leftEnd = y;
-  const leftWidth = Math.max(...WHOAMI.map(([, v]) => keyCol + v.length)) * CW;
-
+  
   // ── right pane ─────────────────────────────────────────────
   const DFS = 9.6; // the dragon is 79 columns wide: drawn smaller to fit the pane
   const DCW = DFS * 0.6;
   const DLH = 11.4;
   const dCols = Math.max(...DRAGON.map((l) => l.length));
   const DX = W - X0 - dCols * DCW;
-  prompt(DX, TOP, CMD_DRAGON);
-  const dTop = TOP + LH + 14;
+  // No prompt of its own: the dragon is centered beside the left column.
+  const dTop = Math.max(TOP - 4, (TOP + leftEnd) / 2 - (DRAGON.length * DLH) / 2 + 8);
   const dragon = DRAGON.map((l, i) => `<text x="${DX.toFixed(1)}" y="${(dTop + i * DLH).toFixed(1)}">${esc(l)}</text>`).join('');
-  // Bubble in the empty top-right corner of the art, its tail pointing at the head.
-  const bx = DX + 52 * DCW;
-  BUBBLE.forEach((l, i) => rows.push(`<text x="${bx.toFixed(1)}" y="${(dTop + 10 + i * LH).toFixed(1)}" fill="${C.text}">${esc(l)}</text>`));
   const rightEnd = dTop + DRAGON.length * DLH;
 
   const H = Math.max(leftEnd, rightEnd) + 36;
@@ -229,12 +229,12 @@ export async function buildHero() {
     .join('');
 
   const fonts = await fontFaces({
-    400: BAR + CMD_JG + CMD_WHO + CMD_DRAGON + TITLE_EXTRA + WHOAMI.flat().join('') + ':' + BUBBLE.join('') + DRAGON.join('') + '❯#@%*=~+:.·-',
+    400: BAR + CMD_JG + CMD_WHO + TITLE_EXTRA + WHOAMI.flat(2).join('') + ':' + DRAGON.join('') + '❯#@%*=~+:.·-',
     800: NAME + TITLE,
   });
 
   const slice = (100 / fire.length).toFixed(3);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Terminal: figlet prints an ASCII JG and whoami prints João Gabriel Scheleder, Senior Software Engineer + AI + Cloud, while a coiled dragon says ship it and breathes fire">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Terminal: figlet prints an ASCII JG and whoami prints João Gabriel Scheleder, Senior Software Engineer + AI + Cloud, beside a coiled ASCII dragon breathing fire">
 <style>
 ${fonts}
 text{font-family:${FONT_STACK};font-size:${FS}px;white-space:pre}

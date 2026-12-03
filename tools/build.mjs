@@ -3,11 +3,12 @@
 //   node build.mjs hero      -> only files starting with "hero"
 import { mkdir, writeFile } from 'node:fs/promises';
 import { buildHero } from './hero.mjs';
+import { buildStack } from './stack.mjs';
 
 const out = new URL('../assets/', import.meta.url);
 await mkdir(out, { recursive: true });
 
-const jobs = { 'hero.svg': buildHero };
+const jobs = { 'hero.svg': buildHero, 'stack.svg': buildStack };
 const only = process.argv.slice(2);
 for (const [file, fn] of Object.entries(jobs)) {
   if (only.length && !only.some((o) => file.startsWith(o))) continue;

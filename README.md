@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero.svg" width="100%" alt="Terminal: figlet prints an ASCII JG, then whoami prints João Gabriel Scheleder, Senior Software Engineer + AI + Cloud; experience 5+ years shipping products end to end; focus AI-native engineering, harness, cloud; AI Gemini, OpenAI, Veo; exploring multi-agent systems, Kubernetes. Beside it a dragon head says ship it and breathes fire."/>
+<img src="./assets/hero.svg" width="100%" alt="Terminal: figlet prints an ASCII JG, then whoami prints João Gabriel Scheleder, Senior Software Engineer + AI + Cloud; experience 5+ years shipping products end to end; focus AI-native engineering, harness, cloud; ml training, fine-tuning, evals, RAG, embeddings; studying Artificial Intelligence; exploring multi-agent systems, Kubernetes operators, service mesh, eBPF, IaC, multi-region. Beside it a coiled ASCII dragon breathes fire."/>
 
 <a href="https://joao-gabriel.com/en"><img src="https://img.shields.io/badge/portfolio-0A0E12?style=for-the-badge&logo=googlechrome&logoColor=F0F6FC" alt="Portfolio"/></a>&nbsp;<a href="https://www.linkedin.com/in/jo%C3%A3o-gabriel-scheleder-653a3a205/"><img src="https://img.shields.io/badge/linkedin-0A0E12?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMS41IiB5PSIxLjUiIHdpZHRoPSIyMSIgaGVpZ2h0PSIyMSIgcng9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0YwRjZGQyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNiIgeT0iMTAiIHdpZHRoPSIyLjYiIGhlaWdodD0iOCIgZmlsbD0iI0YwRjZGQyIvPjxjaXJjbGUgY3g9IjcuMyIgY3k9IjYuOCIgcj0iMS42IiBmaWxsPSIjRjBGNkZDIi8+PHBhdGggZD0iTTExIDEwaDIuNXYxLjJjLjYtLjkgMS42LTEuNCAyLjgtMS40IDIgMCAzIDEuMyAzIDMuNlYxOGgtMi42di00LjJjMC0xLjItLjUtMS44LTEuNC0xLjgtMSAwLTEuNy43LTEuNyAxLjlWMThIMTF6IiBmaWxsPSIjRjBGNkZDIi8+PC9zdmc+" alt="LinkedIn"/></a>&nbsp;<a href="mailto:jg.scheleder@hotmail.com"><img src="https://img.shields.io/badge/email-0A0E12?style=for-the-badge&logo=gmail&logoColor=F0F6FC" alt="Email"/></a>
 
@@ -8,9 +8,7 @@
 
 ### `$ ls ~/stack`
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=ts,py,go,cpp,js,angular,react,astro,nestjs,nodejs,fastapi,django,postgres,mysql,mongodb,dynamodb,aws,azure,gcp,docker,kubernetes,githubactions&perline=11&theme=dark" alt="TypeScript, Python, Go, C++, JavaScript, Angular, React, Astro, NestJS, Node.js, FastAPI, Django, PostgreSQL, MySQL, MongoDB, DynamoDB, AWS, Azure, GCP, Docker, Kubernetes, GitHub Actions"/>
-</p>
+<img src="./assets/stack.svg" width="100%" alt="Stack. languages: TypeScript, Python, Go, C++, JavaScript; data: PostgreSQL, MySQL, MongoDB, DynamoDB; backend: Node.js, NestJS, FastAPI, Django; ml: PyTorch, scikit-learn; frontend: React, Angular, Astro; cloud: AWS, Azure, GCP, Docker, Kubernetes, GitHub Actions"/>
 
 ### `$ cat notes.md`
 
