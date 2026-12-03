@@ -21,7 +21,7 @@ const TITLE = 'Senior Software Engineer';
 const TITLE_EXTRA = ' + AI + Cloud';
 // A value may be a list of lines; the extra lines are indented under the first.
 const WHOAMI = [
-  ['experience', '5+ years shipping products end to end'],
+  ['experience', '6+ years shipping products end to end'],
   ['focus', 'AI-native engineering, harness, cloud'],
   ['ml', 'training, fine-tuning, evals, RAG, embeddings'],
   ['studying', 'Artificial Intelligence'],
@@ -84,7 +84,8 @@ const DRAGON = [
 // drawn over the body below it.
 const MOUTH_ROW = 23.5;
 const MOUTH_COL = 54;
-const FIRE_ANGLE = (62 * Math.PI) / 180; // below horizontal, toward the bottom right
+const FIRE_ANGLE = (74 * Math.PI) / 180; // below horizontal, toward the bottom right
+const FLOOR_ROW = DRAGON.length - 1; // the feet: where the flame lands and splashes out
 const CELL_RATIO = 11.4 / 5.76; // a dragon cell is about twice as tall as it is wide
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -99,39 +100,95 @@ function rng(seed) {
   };
 }
 
+/** Characters by heat, hottest first. */
+const charFor = (heat, r) => {
+  const set = heat > 0.72 ? '#@%' : heat > 0.5 ? '*%=' : heat > 0.3 ? '=~+*' : heat > 0.15 ? '~:-' : '.·:';
+  return set[Math.floor(r() * set.length)];
+};
+
 /**
- * Fire frames: idle, then a burst that grows, roars and dies down. The flame
- * leaves the mouth along FIRE_ANGLE and widens as it goes; cells are in dragon
- * rows and columns, measured in column widths so the angle holds on screen.
+ * Fire frames, one per step of the loop:
+ *   idle → the flame grows from the mouth along FIRE_ANGLE → it lands on
+ *   FLOOR_ROW and splashes out sideways → it dies down → embers drift up and
+ *   fade. Cells are in dragon rows and columns; distances are measured in
+ *   column widths so the angle holds on screen.
  */
 function fireFrames(maxLen) {
   const r = rng(3);
-  const shape = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0.22, 0.38, 0.58, 0.78, 0.94, 1, 1, 1, 1, 0.97, 1, 0.88, 0.65, 0.36, 0.15, 0, 0];
   const [ux, uy] = [Math.cos(FIRE_ANGLE), Math.sin(FIRE_ANGLE)];
-  return shape.map((s) => {
-    const burst = Math.round(s * maxLen);
+  // flame length per frame (share of maxLen), then splash width, then embers
+  const flame = [0, 0, 0, 0, 0, 0, 0, 0, 0.12, 0.26, 0.42, 0.6, 0.78, 0.94, 1, 1, 1, 1, 1, 1, 0.97, 1, 0.9, 0.7, 0.45, 0.2, 0];
+  const landAt = flame.findIndex((f) => f >= 1);
+  const EMBER_FRAMES = 14;
+  const frames = [];
+
+  // where the flame meets the floor
+  const dFloor = ((FLOOR_ROW - MOUTH_ROW) * CELL_RATIO) / uy;
+  const impactCol = MOUTH_COL + ux * dFloor;
+
+  for (let f = 0; f < flame.length; f++) {
+    const burst = Math.round(flame[f] * maxLen);
     const cells = new Map();
+    const put = (row, col, heat) => {
+      const key = `${row},${col}`;
+      if (!cells.has(key) && row >= 0 && row < DRAGON.length + 1) cells.set(key, { row, col, ch: charFor(heat, r), heat });
+    };
     for (let d = 1; d <= burst; d++) {
-      const spread = d < 3 ? 0.6 : d < 7 ? 1.8 : 3;
+      const spread = d < 3 ? 0.8 : d < 8 ? 2.2 : 3.4;
       for (let k = -spread; k <= spread + 1e-9; k += 0.5) {
-        // along the flame by d, across it by k (perpendicular), in column widths
         const x = ux * d - uy * k;
         const y = uy * d + ux * k;
-        const col = Math.round(MOUTH_COL + x);
         const row = Math.round(MOUTH_ROW + y / CELL_RATIO);
-        const key = `${row},${col}`;
-        if (cells.has(key) || row < 0 || row >= DRAGON.length) continue;
+        if (row > FLOOR_ROW) continue; // the floor stops it
+        const col = Math.round(MOUTH_COL + x);
         const off = Math.abs(k) / (spread + 0.5);
-        const tip = d / Math.max(burst, 1);
-        const p = (1 - off * 0.85) * (1 - Math.max(0, tip - 0.75) * 2.2);
-        if (r() > p) continue;
-        const heat = (1 - d / (maxLen + 2)) * (1 - off * 0.6) + (r() - 0.5) * 0.25;
-        const set = heat > 0.72 ? '#@%' : heat > 0.5 ? '*%=' : heat > 0.3 ? '=~+*' : heat > 0.15 ? '~:-' : '.·:';
-        cells.set(key, { row, col, ch: set[Math.floor(r() * set.length)], heat });
+        if (r() > 1 - off * 0.8) continue;
+        put(row, col, (1 - d / (maxLen + 4)) * (1 - off * 0.55) + (r() - 0.5) * 0.25);
       }
     }
-    return [...cells.values()];
+    // splash: once the flame has landed it fans out along the floor
+    if (f >= landAt && burst >= dFloor - 1) {
+      const t = Math.min(1, (f - landAt + 1) / 5);
+      const reach = 4 + t * 19;
+      for (let dc = -reach; dc <= reach; dc++) {
+        for (const dr of [0, -1, -2, -3]) {
+          const edge = Math.abs(dc) / reach;
+          if (r() > (1 - edge * 0.7) * ([0.95, 0.65, 0.32, 0.12][-dr])) continue;
+          put(FLOOR_ROW + dr, Math.round(impactCol + dc), (0.75 - edge * 0.55 - Math.abs(dr) * 0.12) * flame[f] + (r() - 0.5) * 0.2);
+        }
+      }
+    }
+    frames.push([...cells.values()]);
+  }
+
+  // embers: sparks left over from the splash and the flame, rising and fading
+  const sparks = Array.from({ length: 52 }, () => {
+    const onFloor = r() < 0.65;
+    const d = r() * dFloor;
+    return {
+      row: onFloor ? FLOOR_ROW - r() * 1.5 : MOUTH_ROW + (uy * d) / CELL_RATIO,
+      col: onFloor ? impactCol + (r() - 0.5) * 42 : MOUTH_COL + ux * d + (r() - 0.5) * 4,
+      vr: -(0.15 + r() * 0.35),
+      vc: (r() - 0.5) * 0.5,
+      life: 4 + Math.floor(r() * (EMBER_FRAMES - 4)),
+      heat: 0.15 + r() * 0.35,
+    };
   });
+  for (let k = 0; k < EMBER_FRAMES; k++) {
+    const cells = [];
+    for (const s of sparks) {
+      if (k >= s.life) continue;
+      const fade = 1 - k / s.life;
+      cells.push({
+        row: Math.round(s.row + s.vr * k),
+        col: Math.round(s.col + s.vc * k),
+        ch: fade > 0.6 ? (r() < 0.5 ? '*' : '+') : fade > 0.3 ? "'" : '.',
+        heat: s.heat * fade,
+      });
+    }
+    frames.push(cells);
+  }
+  return frames;
 }
 
 export async function buildHero() {
@@ -203,10 +260,11 @@ export async function buildHero() {
   const H = Math.max(leftEnd, rightEnd) + 36;
 
   // Fire fills the gap between the left pane's text and the jaws.
-  const fire = fireFrames(18);
+  const fire = fireFrames(Math.ceil(((FLOOR_ROW - MOUTH_ROW) * CELL_RATIO) / Math.sin(FIRE_ANGLE)) + 2);
   const STEP = 0.11;
   const DUR = (fire.length * STEP).toFixed(2);
-  const fireColor = (h) => (h < 0 ? C.dim : h > 0.6 ? '#FFFFFF' : h > 0.35 ? C.text : C.dim);
+  // white-hot at the core, red as it cools, dark red at the edges and in the embers
+  const fireColor = (h) => (h > 0.62 ? '#FFFFFF' : h > 0.48 ? '#FFD2C2' : h > 0.32 ? '#FF6B57' : h > 0.18 ? '#E03A2F' : '#8F2219');
   const fire$ = fire
     .map((cells, i) => {
       const byRow = new Map();
@@ -229,7 +287,7 @@ export async function buildHero() {
     .join('');
 
   const fonts = await fontFaces({
-    400: BAR + CMD_JG + CMD_WHO + TITLE_EXTRA + WHOAMI.flat(2).join('') + ':' + DRAGON.join('') + '❯#@%*=~+:.·-',
+    400: BAR + CMD_JG + CMD_WHO + TITLE_EXTRA + WHOAMI.flat(2).join('') + ':' + DRAGON.join('') + "❯#@%*=~+:.·-'",
     800: NAME + TITLE,
   });
 
