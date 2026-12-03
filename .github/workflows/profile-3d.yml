@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 6 * * *" # 03:00 BRT
   workflow_dispatch:
+  push: # temporary: generate the graph for the readme-2027 preview
+    branches: [readme-2027]
 
 permissions:
   contents: write
