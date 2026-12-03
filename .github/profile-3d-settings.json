@@ -1,0 +1,11 @@
+{
+  "type": "normal",
+  "fileName": "profile-3d-neon.svg",
+  "backgroundColor": "#0A0E12",
+  "foregroundColor": "#E6EDF3",
+  "strongColor": "#39FF14",
+  "weakColor": "#7D8590",
+  "radarColor": "#00F0FF",
+  "growingAnimation": true,
+  "contribColors": ["#141B22", "#0B4F48", "#00A595", "#00E0D0", "#39FF14"]
+}
