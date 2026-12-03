@@ -1,0 +1,33 @@
+name: profile-refresh
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 BRT
+  workflow_dispatch:
+  push: # temporary: generate the graph for the readme-2027 preview
+    branches: [readme-2027]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contribution graph
+        run: node tools/contrib.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+      - name: Commit & push
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add assets/contrib.svg
+          if git commit -m "chore: refresh contribution graph"; then
+            git push
+          fi
