@@ -7,10 +7,10 @@ const H = 330;
 
 const PHRASES = [
   'senior full-stack engineer',
-  'orchestrating AI coding agents',
-  'humans steer · agents execute',
+  'agentic coding · harness engineering',
+  'building software with AI agents',
 ];
-const TAGS = ['agentic coding', 'harness engineering', 'context engineering', 'cloud-native'];
+const TAGS = ['agentic coding', 'agent harnesses', 'full-stack', 'cloud'];
 
 const LABEL = '// hello world, i am';
 const NAME1 = 'JOÃO GABRIEL';
