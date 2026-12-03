@@ -20,16 +20,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
           SETTING_JSON: .github/profile-3d-settings.json
-      - name: Repos table
-        run: node tools/repos.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PROFILE_USER: ${{ github.repository_owner }}
       - name: Commit & push
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add profile-3d-contrib README.md
-          if git commit -m "chore: refresh contribution graph and repos"; then
+          git add profile-3d-contrib
+          if git commit -m "chore: refresh contribution graph"; then
             git push
           fi
